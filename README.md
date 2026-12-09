@@ -251,3 +251,10 @@ GitHub: [@vidhansaundarmal1730-j](https://github.com/vidhansaundarmal1730-j)
 ---
 
 *Built to make RAG systems measurable, observable, and easier to improve.*
+## Dashboard Screenshots
+
+### Dashboard Overview
+![RAGScope Dashboard](docs/screenshots/dashboard-overview.png)
+
+### Evaluation History
+![Evaluation History](docs/screenshots/evaluation-history.png)
