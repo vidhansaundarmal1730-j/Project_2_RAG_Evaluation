@@ -7,12 +7,7 @@ from statistics import mean
 
 from sqlalchemy.orm import Session
 
-from app.evaluation.metrics import (
-    evaluate_answer_relevancy,
-    evaluate_context_precision,
-    evaluate_context_recall,
-    evaluate_faithfulness,
-)
+from app.evaluation.metrics import evaluate_all_metrics
 from app.models import (
     EvaluationQuestionResult,
     EvaluationResult,
@@ -43,7 +38,9 @@ def load_evaluation_dataset(
         dataset = json.load(file)
 
     if not isinstance(dataset, list) or not dataset:
-        raise ValueError("Evaluation dataset must be a non-empty JSON list.")
+        raise ValueError(
+            "Evaluation dataset must be a non-empty JSON list."
+        )
 
     required_fields = {"id", "question", "ground_truth"}
 
@@ -81,8 +78,8 @@ def run_evaluation(
     """
     Run the RAG pipeline against an evaluation dataset.
 
-    Store individual question results and aggregate metrics
-    in PostgreSQL.
+    Uses one combined Gemini evaluation call per question
+    to calculate all four RAG metrics.
     """
 
     if not name or not name.strip():
@@ -123,6 +120,7 @@ def run_evaluation(
                 question,
             )
 
+            # Generate the RAG answer.
             rag_result = generate_rag_answer(
                 db=db,
                 question=question,
@@ -137,43 +135,22 @@ def run_evaluation(
                 if source.get("content")
             ]
 
-            if contexts:
-                faithfulness = evaluate_faithfulness(
-                    question=question,
-                    answer=answer,
-                    contexts=contexts,
-                )
-
-                context_precision = evaluate_context_precision(
-                    question=question,
-                    contexts=contexts,
-                )
-
-                context_recall = evaluate_context_recall(
-                    question=question,
-                    contexts=contexts,
-                    ground_truth=ground_truth,
-                )
-            else:
-                faithfulness = 0.0
-                context_precision = 0.0
-                context_recall = 0.0
-
-            answer_relevancy = evaluate_answer_relevancy(
+            # Calculate all four metrics in one Gemini request.
+            scores = evaluate_all_metrics(
                 question=question,
                 answer=answer,
+                contexts=contexts,
+                ground_truth=ground_truth,
             )
 
-            scores = {
-                "faithfulness": faithfulness,
-                "answer_relevancy": answer_relevancy,
-                "context_precision": context_precision,
-                "context_recall": context_recall,
-            }
+            faithfulness = scores["faithfulness"]
+            answer_relevancy = scores["answer_relevancy"]
+            context_precision = scores["context_precision"]
+            context_recall = scores["context_recall"]
 
             latency = rag_result["latency_seconds"]
 
-            # Save the individual question result in PostgreSQL.
+            # Save individual question results in PostgreSQL.
             db.add(
                 EvaluationQuestionResult(
                     evaluation_run_id=run_id,
@@ -197,6 +174,12 @@ def run_evaluation(
                 "latency_seconds": latency,
                 "retrieved_context_count": len(contexts),
             })
+
+            logger.info(
+                "Question %s completed. Scores: %s",
+                item["id"],
+                scores,
+            )
 
         # Calculate average scores across the dataset.
         aggregate_scores = {

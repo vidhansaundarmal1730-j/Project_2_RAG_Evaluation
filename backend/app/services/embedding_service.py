@@ -20,15 +20,43 @@ logger = logging.getLogger(__name__)
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 MIN_REQUEST_INTERVAL = 4.5
 
+DAILY_QUOTA_INDICATORS = (
+    "per day",
+    "per_day",
+    "daily limit",
+    "daily quota",
+    "requests per day",
+    "perday",
+)
+
 
 def is_retryable_gemini_error(exception: Exception) -> bool:
+    """Retry temporary Gemini errors, but not exhausted daily quotas."""
+
     status_code = getattr(exception, "code", None)
+
+    if status_code is None:
+        status_code = getattr(exception, "status_code", None)
 
     if status_code is None:
         response = getattr(exception, "response", None)
         status_code = getattr(response, "status_code", None)
 
-    return status_code in RETRYABLE_STATUS_CODES
+    if status_code not in RETRYABLE_STATUS_CODES:
+        return False
+
+    error_message = str(exception).lower()
+
+    if status_code == 429 and any(
+        indicator in error_message
+        for indicator in DAILY_QUOTA_INDICATORS
+    ):
+        logger.error(
+            "Gemini daily quota exhausted. Skipping automatic retries."
+        )
+        return False
+
+    return True
 
 
 class EmbeddingService:

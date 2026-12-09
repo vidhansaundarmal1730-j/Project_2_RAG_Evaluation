@@ -92,28 +92,16 @@ def test_run_evaluation_saves_question_and_aggregate_results(
         },
     )
 
+    # Mock the combined evaluation function.
     monkeypatch.setattr(
         evaluation_service,
-        "evaluate_faithfulness",
-        lambda **kwargs: 0.9,
-    )
-
-    monkeypatch.setattr(
-        evaluation_service,
-        "evaluate_answer_relevancy",
-        lambda **kwargs: 0.8,
-    )
-
-    monkeypatch.setattr(
-        evaluation_service,
-        "evaluate_context_precision",
-        lambda **kwargs: 0.7,
-    )
-
-    monkeypatch.setattr(
-        evaluation_service,
-        "evaluate_context_recall",
-        lambda **kwargs: 0.6,
+        "evaluate_all_metrics",
+        lambda **kwargs: {
+            "faithfulness": 0.9,
+            "answer_relevancy": 0.8,
+            "context_precision": 0.7,
+            "context_recall": 0.6,
+        },
     )
 
     result = evaluation_service.run_evaluation(
