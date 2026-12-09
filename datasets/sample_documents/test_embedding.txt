@@ -1,0 +1,1 @@
+RAG uses retrieval and generation. Gemini generates embeddings that represent document chunks as numerical vectors. PostgreSQL with pgvector stores these vectors for similarity search.

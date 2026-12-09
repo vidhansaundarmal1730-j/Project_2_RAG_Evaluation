@@ -1,0 +1,3 @@
+﻿RAG embedding verification test.
+
+Retrieval-Augmented Generation uses embeddings to represent document text as numerical vectors. PostgreSQL with pgvector stores these vectors and supports similarity-based retrieval. This document is being uploaded to verify that every newly created chunk receives an embedding.

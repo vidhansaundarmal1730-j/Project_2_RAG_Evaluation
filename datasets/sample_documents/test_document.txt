@@ -1,0 +1,1 @@
+RAG stands for Retrieval-Augmented Generation. It retrieves relevant information from a knowledge base and uses that context to generate an answer.

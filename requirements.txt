@@ -1,0 +1,33 @@
+
+# Backend API
+fastapi
+uvicorn[standard]
+
+# Configuration and validation
+pydantic
+pydantic-settings
+python-dotenv
+
+# Database
+sqlalchemy
+psycopg[binary]
+pgvector
+
+# Google Gemini
+google-genai
+
+# Document processing
+pypdf
+python-multipart
+
+# Reliability and logging
+tenacity
+structlog
+
+# Testing
+pytest
+pytest-asyncio
+httpx
+
+# Code quality
+ruff

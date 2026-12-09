@@ -1,0 +1,27 @@
+﻿[
+  {
+    "id": "Q001",
+    "question": "What does RAG stand for?",
+    "ground_truth": "RAG stands for Retrieval-Augmented Generation. It retrieves relevant information from an external knowledge source and uses that information to generate an answer."
+  },
+  {
+    "id": "Q002",
+    "question": "What is the purpose of embeddings in a RAG system?",
+    "ground_truth": "Embeddings convert text into numerical vectors that represent semantic meaning. They allow the system to find relevant document chunks using vector similarity."
+  },
+  {
+    "id": "Q003",
+    "question": "Why is chunking used in document processing?",
+    "ground_truth": "Chunking divides large documents into smaller text segments so they can be embedded, stored, retrieved, and supplied as context to the language model."
+  },
+  {
+    "id": "Q004",
+    "question": "What is the purpose of vector similarity search?",
+    "ground_truth": "Vector similarity search compares embeddings to find document chunks that are semantically relevant to a user's query."
+  },
+  {
+    "id": "Q005",
+    "question": "What is faithfulness in RAG evaluation?",
+    "ground_truth": "Faithfulness measures whether the generated answer is supported by the retrieved context and does not contain unsupported or invented claims."
+  }
+]

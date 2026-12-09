@@ -1,0 +1,4 @@
+﻿RAG stands for Retrieval-Augmented Generation.
+It combines information retrieval with large language models.
+A RAG system retrieves relevant document chunks and uses them
+as context to generate accurate answers.
