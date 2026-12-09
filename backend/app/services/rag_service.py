@@ -1,54 +1,13 @@
-﻿import logging
+﻿
+import logging
 import time
 
-from google.genai import types
 from sqlalchemy.orm import Session
-from tenacity import (
-    before_sleep_log,
-    retry,
-    retry_if_exception,
-    stop_after_attempt,
-    wait_random_exponential,
-)
 
-from app.core.config import settings
 from app.services.embedding_service import embedding_service
 from app.services.retrieval_service import retrieve_relevant_chunks
 
 logger = logging.getLogger(__name__)
-
-RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
-
-
-def is_retryable_gemini_error(exception: Exception) -> bool:
-    """Return True only for temporary Gemini API errors."""
-
-    status_code = getattr(exception, "code", None)
-
-    if status_code is None:
-        response = getattr(exception, "response", None)
-        status_code = getattr(response, "status_code", None)
-
-    return status_code in RETRYABLE_STATUS_CODES
-
-
-@retry(
-    retry=retry_if_exception(is_retryable_gemini_error),
-    wait=wait_random_exponential(multiplier=1, max=8),
-    stop=stop_after_attempt(3),
-    before_sleep=before_sleep_log(logger, logging.WARNING),
-    reraise=True,
-)
-def generate_with_retry(prompt: str):
-    """Generate content with retries for temporary Gemini errors."""
-
-    return embedding_service.client.models.generate_content(
-        model=settings.GEMINI_MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            temperature=0.2,
-        ),
-    )
 
 
 def generate_rag_answer(
@@ -120,9 +79,12 @@ User Question:
 Answer:
 """
 
-    # Step 4: Generate the answer using Gemini with retries.
+    # Step 4: Generate the answer using shared rate limiting.
     try:
-        response = generate_with_retry(prompt)
+        response = embedding_service.generate_content(
+            prompt=prompt,
+            temperature=0.2,
+        )
 
         answer = response.text
 

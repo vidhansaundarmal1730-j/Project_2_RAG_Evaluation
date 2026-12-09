@@ -3,7 +3,6 @@ import json
 import logging
 import re
 
-from app.core.config import settings
 from app.services.embedding_service import embedding_service
 
 logger = logging.getLogger(__name__)
@@ -23,12 +22,13 @@ def _validate_score(score: float) -> float:
 def _evaluate_with_gemini(prompt: str) -> dict:
     """
     Ask Gemini to evaluate a RAG response and return JSON.
+    Uses the shared rate limiter and retry mechanism.
     """
 
     try:
-        response = embedding_service.client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=prompt,
+        response = embedding_service.generate_content(
+            prompt=prompt,
+            temperature=0.2,
         )
 
         response_text = response.text
